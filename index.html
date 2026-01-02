@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pembelajaran dan Asesmen - SMPN 4 Majenang</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Font (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Scrollbar for Sidebar */
+        .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+        .sidebar-scroll::-webkit-scrollbar-track { background: #1e3a8a; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 5px; }
+
+        /* Animation */
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 overflow-hidden">
+
+    <div class="flex h-screen relative">
+        
+        <!-- SIDEBAR (Desktop & Mobile Drawer) -->
+        <aside id="sidebar" class="bg-blue-900 text-white w-64 flex-shrink-0 flex flex-col transition-transform duration-300 absolute inset-y-0 left-0 z-50 md:relative md:translate-x-0 -translate-x-full shadow-xl">
+            <!-- Brand -->
+            <div class="p-4 border-b border-blue-800 flex items-center gap-3">
+                <div class="bg-white p-1.5 rounded-lg text-blue-900">
+                    <i data-lucide="school" width="24"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm leading-tight">SMP NEGERI 4<br>MAJENANG</h1>
+                </div>
+                <!-- Close Button (Mobile Only) -->
+                <button onclick="toggleSidebar()" class="md:hidden ml-auto text-blue-300 hover:text-white">
+                    <i data-lucide="x" width="20"></i>
+                </button>
+            </div>
+
+            <!-- Menu Items -->
+            <nav class="flex-1 overflow-y-auto sidebar-scroll py-4 space-y-1 px-3">
+                <p class="px-3 text-xs font-semibold text-blue-300 uppercase tracking-wider mb-2">Menu Utama</p>
+                
+                <button onclick="handleMenuClick('dashboard')" id="btn-dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-blue-800 text-blue-100 hover:text-white text-left">
+                    <i data-lucide="layout-dashboard" width="18"></i>
+                    Dashboard
+                </button>
+
+                <div class="my-4 border-t border-blue-800"></div>
+                <p class="px-3 text-xs font-semibold text-blue-300 uppercase tracking-wider mb-2">Akademik</p>
+
+                <button onclick="handleMenuClick('jurnalGuru')" id="btn-jurnalGuru" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-orange-600 text-blue-100 hover:text-white text-left group">
+                    <i data-lucide="clipboard-list" width="18" class="group-hover:text-white"></i>
+                    Jurnal Guru
+                </button>
+
+                <button onclick="handleMenuClick('jurnalKelas')" id="btn-jurnalKelas" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-purple-600 text-blue-100 hover:text-white text-left group">
+                    <i data-lucide="book-marked" width="18" class="group-hover:text-white"></i>
+                    Jurnal Kelas
+                </button>
+
+                <button onclick="handleMenuClick('checkPresensi')" id="btn-checkPresensi" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-teal-600 text-blue-100 hover:text-white text-left group">
+                    <i data-lucide="user-check" width="18" class="group-hover:text-white"></i>
+                    Presensi Kelas
+                </button>
+
+                <button onclick="handleMenuClick('input')" id="btn-input" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-green-600 text-blue-100 hover:text-white text-left group">
+                    <i data-lucide="file-input" width="18" class="group-hover:text-white"></i>
+                    Input Nilai
+                </button>
+
+                <button onclick="handleMenuClick('check')" id="btn-check" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-blue-600 text-blue-100 hover:text-white text-left group">
+                    <i data-lucide="table" width="18" class="group-hover:text-white"></i>
+                    Cek Nilai
+                </button>
+            </nav>
+
+            <!-- Footer Sidebar -->
+            <div class="p-4 border-t border-blue-800 text-xs text-blue-300">
+                <div class="flex items-center justify-between mb-2">
+                    <span>&copy; <span id="year"></span> SMPN 4 Majenang</span>
+                    <button onclick="window.location.reload()" title="Refresh Data" class="hover:text-white"><i data-lucide="refresh-cw" width="14"></i></button>
+                </div>
+                <p class="opacity-60">Versi 2.3 (Update Teks)</p>
+            </div>
+        </aside>
+
+        <!-- OVERLAY (Mobile) -->
+        <div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden glass"></div>
+
+        <!-- MAIN CONTENT -->
+        <div class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50">
+            <!-- Mobile Header -->
+            <header class="bg-white border-b px-4 py-3 flex items-center justify-between md:hidden shrink-0 shadow-sm z-30">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="text-gray-600 hover:text-blue-900">
+                        <i data-lucide="menu" width="24"></i>
+                    </button>
+                    <span class="font-bold text-gray-800">Sistem Pembelajaran dan Asesmen</span>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Area -->
+            <main id="main-content" class="flex-1 overflow-y-auto p-4 md:p-8 relative">
+                <!-- Content injected via JS -->
+                <div class="flex flex-col items-center justify-center h-full text-gray-400">
+                    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-900 mb-4"></div>
+                    <p>Memuat data sistem...</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // =================================================================
+        // CONFIG
+        // =================================================================
+        const GOOGLE_SHEET_ID = "1TAq2LiT663wxPHwbWBnRN1KbkjBnGMwcU5PgsZWiQpg"; 
+        // =================================================================
+
+        let state = {
+            view: 'dashboard', // dashboard, list, action
+            actionType: null, // input, check, jurnalGuru, jurnalKelas, checkPresensi
+            selectedItem: null,
+            searchTerm: '',
+            teachers: [],
+            classes: [],
+            attendanceClasses: [], // Data untuk presensi (7A-9F)
+            loading: true
+        };
+
+        // --- INIT ---
+        document.getElementById('year').textContent = new Date().getFullYear();
+        initApp();
+
+        async function initApp() {
+            try {
+                const data = await fetchFromGoogleSheet(GOOGLE_SHEET_ID);
+                state.teachers = data.teachers;
+                state.classes = data.classes;
+                state.attendanceClasses = data.attendanceClasses;
+                state.loading = false;
+                render(); 
+            } catch (e) {
+                console.error(e);
+                renderError("Gagal memuat data. Periksa koneksi internet atau ID Sheet.");
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+
+            if (isClosed) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function updateActiveMenu() {
+            // Reset classes
+            const buttons = document.querySelectorAll('nav button');
+            buttons.forEach(btn => {
+                if(btn.id === 'btn-dashboard') btn.classList.remove('bg-blue-800', 'text-white');
+                else {
+                    btn.classList.remove('bg-orange-600', 'bg-purple-600', 'bg-teal-600', 'bg-green-600', 'bg-blue-600', 'text-white', 'shadow-md');
+                    btn.classList.add('text-blue-100');
+                }
+            });
+
+            // Set Active
+            if (state.view === 'dashboard') {
+                document.getElementById('btn-dashboard').classList.add('bg-blue-800', 'text-white');
+            } else {
+                const btnId = 'btn-' + state.actionType;
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.classList.remove('text-blue-100');
+                    btn.classList.add('text-white', 'shadow-md');
+                    
+                    if(state.actionType === 'jurnalGuru') btn.classList.add('bg-orange-600');
+                    if(state.actionType === 'jurnalKelas') btn.classList.add('bg-purple-600');
+                    if(state.actionType === 'checkPresensi') btn.classList.add('bg-teal-600');
+                    if(state.actionType === 'input') btn.classList.add('bg-green-600');
+                    if(state.actionType === 'check') btn.classList.add('bg-blue-600');
+                }
+            }
+        }
+
+        function render() {
+            const main = document.getElementById('main-content');
+            updateActiveMenu();
+            setTimeout(() => lucide.createIcons(), 50);
+
+            if (state.view === 'dashboard') {
+                main.innerHTML = renderDashboard();
+            } else if (state.view === 'list') {
+                main.innerHTML = renderList();
+            } else if (state.view === 'action') {
+                main.innerHTML = renderAction();
+            }
+        }
+
+        function renderDashboard() {
+            // Hitung total untuk dashboard
+            const totalData = state.teachers.length + state.classes.length + state.attendanceClasses.length;
+
+            return `
+                <div class="max-w-5xl mx-auto fade-in">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-800">Selamat Datang 👋</h2>
+                        <p class="text-gray-500">Sistem Informasi Pembelajaran dan Asesmen SMP Negeri 4 Majenang</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <h3 class="font-bold text-gray-800 mb-4">Akses Cepat</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <button onclick="handleMenuClick('jurnalGuru')" class="p-4 border rounded-xl hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 transition-all text-left group">
+                                <div class="flex justify-between items-start mb-2">
+                                    <i data-lucide="clipboard-list" width="24" class="text-gray-400 group-hover:text-orange-600"></i>
+                                    <span class="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded group-hover:bg-orange-100 group-hover:text-orange-700">Guru</span>
+                                </div>
+                                <span class="font-bold text-sm block">Jurnal Guru</span>
+                                <span class="text-xs text-gray-400">Isi agenda harian</span>
+                            </button>
+
+                            <button onclick="handleMenuClick('jurnalKelas')" class="p-4 border rounded-xl hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 transition-all text-left group">
+                                <div class="flex justify-between items-start mb-2">
+                                    <i data-lucide="book-marked" width="24" class="text-gray-400 group-hover:text-purple-600"></i>
+                                    <span class="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded group-hover:bg-purple-100 group-hover:text-purple-700">Kelas</span>
+                                </div>
+                                <span class="font-bold text-sm block">Jurnal Kelas</span>
+                                <span class="text-xs text-gray-400">Isi Agenda Pembelajaran di Kelas</span>
+                            </button>
+
+                            <button onclick="handleMenuClick('checkPresensi')" class="p-4 border rounded-xl hover:bg-teal-50 hover:border-teal-200 hover:text-teal-700 transition-all text-left group">
+                                <div class="flex justify-between items-start mb-2">
+                                    <i data-lucide="user-check" width="24" class="text-gray-400 group-hover:text-teal-600"></i>
+                                    <span class="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded group-hover:bg-teal-100 group-hover:text-teal-700">Presensi</span>
+                                </div>
+                                <span class="font-bold text-sm block">Presensi Kelas</span>
+                                <span class="text-xs text-gray-400">Link akses wali kelas untuk cek/edit presensi kelas</span>
+                            </button>
+
+                             <button onclick="handleMenuClick('input')" class="p-4 border rounded-xl hover:bg-green-50 hover:border-green-200 hover:text-green-700 transition-all text-left group">
+                                <div class="flex justify-between items-start mb-2">
+                                    <i data-lucide="file-input" width="24" class="text-gray-400 group-hover:text-green-600"></i>
+                                    <span class="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded group-hover:bg-green-100 group-hover:text-green-700">Nilai</span>
+                                </div>
+                                <span class="font-bold text-sm block">Input Nilai</span>
+                                <span class="text-xs text-gray-400">Form input nilai</span>
+                            </button>
+
+                             <button onclick="handleMenuClick('check')" class="p-4 border rounded-xl hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition-all text-left group">
+                                <div class="flex justify-between items-start mb-2">
+                                    <i data-lucide="table" width="24" class="text-gray-400 group-hover:text-blue-600"></i>
+                                    <span class="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded group-hover:bg-blue-100 group-hover:text-blue-700">Siswa</span>
+                                </div>
+                                <span class="font-bold text-sm block">Cek Nilai</span>
+                                <span class="text-xs text-gray-400">Lihat daftar nilai harian</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderList() {
+            // Tentukan sumber data
+            let dataSource = [];
+            let isTeacher = false;
+
+            if (state.actionType === 'jurnalKelas') dataSource = state.classes;
+            else if (state.actionType === 'checkPresensi') dataSource = state.attendanceClasses;
+            else {
+                dataSource = state.teachers;
+                isTeacher = true;
+            }
+            
+            const filtered = dataSource.filter(item => 
+                item.name.toLowerCase().includes(state.searchTerm.toLowerCase()) || 
+                (item.subject && item.subject.toLowerCase().includes(state.searchTerm.toLowerCase()))
+            );
+
+            let title = "";
+            let color = "gray";
+            if(state.actionType === 'jurnalGuru') { title = "Jurnal Guru"; color = "orange"; }
+            if(state.actionType === 'jurnalKelas') { title = "Jurnal Kelas"; color = "purple"; }
+            if(state.actionType === 'checkPresensi') { title = "Presensi Kelas"; color = "teal"; }
+            if(state.actionType === 'input') { title = "Input Nilai"; color = "green"; }
+            if(state.actionType === 'check') { title = "Cek Nilai"; color = "blue"; }
+
+            let listHtml = '';
+            if (filtered.length > 0) {
+                listHtml = filtered.map(item => {
+                    let subHtml = '';
+                    
+                    if (state.actionType === 'jurnalKelas') {
+                        subHtml = `<span class="text-xs bg-${color}-50 text-${color}-700 px-2 py-1 rounded border border-${color}-100">Link Jurnal Kelas</span>`;
+                    } else if (state.actionType === 'checkPresensi') {
+                        subHtml = `<span class="text-xs bg-${color}-50 text-${color}-700 px-2 py-1 rounded border border-${color}-100">Rekap Presensi</span>`;
+                    } else {
+                        // Data Guru
+                        const subjects = item.subject.split(',').map(s => s.trim()).filter(s => s);
+                        subHtml = subjects.map(s => 
+                            `<span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded border border-slate-200 truncate max-w-[150px] inline-block">${s}</span>`
+                        ).join('');
+                    }
+
+                    return `
+                    <button onclick='handleItemClick(${JSON.stringify(item).replace(/'/g, "&#39;")})'
+                        class="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-${color}-300 transition-all text-left group">
+                        
+                        <div class="flex items-center gap-3 flex-1 min-w-0">
+                            <div class="h-10 w-10 rounded-full bg-${color}-50 text-${color}-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="${isTeacher ? 'user' : (state.actionType === 'checkPresensi' ? 'calendar-check' : 'users')}" width="20"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-gray-900 truncate">${item.name}</h4>
+                                <div class="flex flex-wrap gap-1 mt-1">
+                                    ${subHtml}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hidden sm:block">
+                            <i data-lucide="chevron-right" width="20" class="text-gray-300 group-hover:text-${color}-500"></i>
+                        </div>
+                    </button>
+                    `;
+                }).join('');
+            } else {
+                listHtml = `
+                    <div class="text-center py-12 text-gray-400 bg-white rounded-xl border border-dashed border-gray-200 col-span-full">
+                        <i data-lucide="search" width="40" class="mx-auto mb-2 opacity-30"></i>
+                        <p>Data tidak ditemukan.</p>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="max-w-5xl mx-auto fade-in h-full flex flex-col">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">${title}</h2>
+                            <p class="text-gray-500 text-sm">Pilih data dari daftar di bawah ini.</p>
+                        </div>
+                    </div>
+
+                    <div class="relative mb-6">
+                        <input
+                            type="text"
+                            oninput="handleSearch(this.value)"
+                            value="${state.searchTerm}"
+                            placeholder="${isTeacher ? 'Cari nama guru atau mapel...' : 'Cari nama kelas...'}"
+                            class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                        >
+                        <i data-lucide="search" width="20" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pb-8">
+                        ${listHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAction() {
+            const item = state.selectedItem;
+            let link = "#";
+            let color = "blue";
+            
+            if (state.actionType === 'input') { link = item.linkInput; color = "green"; }
+            else if (state.actionType === 'check') { link = item.linkCek; color = "blue"; }
+            else if (state.actionType === 'jurnalGuru') { link = item.linkJurnalGuru; color = "orange"; }
+            else if (state.actionType === 'jurnalKelas') { link = item.linkJurnal; color = "purple"; }
+            else if (state.actionType === 'checkPresensi') { link = item.linkPresensi; color = "teal"; }
+
+            const isInvalid = !link || link === '#' || link.length < 5;
+
+            return `
+                <div class="flex flex-col h-full bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden fade-in">
+                    <!-- Toolbar Action -->
+                    <div class="border-b px-4 py-3 flex items-center justify-between bg-gray-50">
+                        <div class="flex items-center gap-3 overflow-hidden">
+                            <button onclick="handleBackToList()" class="p-1.5 hover:bg-gray-200 rounded-lg text-gray-600 transition-colors" title="Kembali ke Daftar">
+                                <i data-lucide="arrow-left" width="20"></i>
+                            </button>
+                            <div class="border-l border-gray-300 pl-3">
+                                <h3 class="font-bold text-gray-800 text-sm md:text-base truncate max-w-[200px]">${item.name}</h3>
+                            </div>
+                        </div>
+                        
+                        ${!isInvalid ? `
+                        <a href="${link}" target="_blank" class="flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-lg bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 transition-colors">
+                            <span class="hidden sm:inline">Buka Tab Baru</span>
+                            <i data-lucide="external-link" width="14"></i>
+                        </a>` : ''}
+                    </div>
+
+                    <!-- Content -->
+                    <div class="flex-1 relative bg-gray-100">
+                        ${isInvalid ? `
+                            <div class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
+                                <div class="bg-white p-6 rounded-xl shadow-lg max-w-sm">
+                                    <div class="mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-4 bg-red-100 text-red-600">
+                                        <i data-lucide="alert-circle" width="24"></i>
+                                    </div>
+                                    <h3 class="font-bold text-gray-800">Link Tidak Tersedia</h3>
+                                    <p class="text-sm text-gray-500 mt-1">Data link belum diatur di spreadsheet (Kolom J & K).</p>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="absolute top-0 left-0 w-full bg-yellow-50 px-3 py-1.5 text-[10px] text-yellow-800 flex justify-center gap-2 border-b border-yellow-100 z-10">
+                                <i data-lucide="info" width="12"></i>
+                                <span>Jika kosong, klik tombol <strong>"Buka Tab Baru"</strong> di pojok kanan.</span>
+                            </div>
+                            <iframe src="${link}" class="w-full h-full border-none pt-6" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-top-navigation"></iframe>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- NAVIGATION LOGIC ---
+        function handleMenuClick(type) {
+            // Close mobile sidebar if open
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('overlay').classList.add('hidden');
+
+            state.searchTerm = ''; // Reset search
+            
+            if (type === 'dashboard') {
+                state.view = 'dashboard';
+                state.actionType = null;
+            } else {
+                state.actionType = type;
+                state.view = 'list';
+            }
+            render();
+        }
+
+        function handleItemClick(item) {
+            state.selectedItem = item;
+            state.view = 'action';
+            render();
+        }
+
+        function handleBackToList() {
+            state.view = 'list';
+            state.selectedItem = null;
+            render();
+        }
+
+        function handleSearch(val) {
+            state.searchTerm = val;
+            render();
+            // Refocus hack
+            const input = document.querySelector('input[type="text"]');
+            if(input) {
+                input.focus();
+                input.setSelectionRange(input.value.length, input.value.length);
+            }
+        }
+
+        function renderError(msg) {
+            document.getElementById('main-content').innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full p-8 text-center">
+                    <i data-lucide="alert-triangle" width="48" class="text-red-500 mb-4"></i>
+                    <h3 class="text-lg font-bold text-gray-800">Terjadi Kesalahan</h3>
+                    <p class="text-gray-500 text-sm mt-1">${msg}</p>
+                    <button onclick="window.location.reload()" class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm">Muat Ulang</button>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // --- DATA FETCHING ---
+        async function fetchFromGoogleSheet(id) {
+            const url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Network error");
+            const text = await response.text();
+            const rows = parseCSV(text);
+
+            // Parsing Data Guru (Kolom A-E)
+            const loadedTeachers = rows.slice(1).map((row, index) => ({
+                id: `t-${index}`,
+                name: row[0] || "",
+                subject: row[1] || "Mapel Umum",
+                linkInput: row[2] || "#",
+                linkCek: row[3] || "#",
+                linkJurnalGuru: row[4] || "#",
+                type: 'teacher'
+            })).filter(t => t.name !== "" && t.name.toLowerCase() !== "nama guru");
+
+            // Parsing Data Jurnal Kelas (Kolom G-H)
+            const loadedClasses = rows.slice(1).map((row, index) => ({
+                id: `c-${index}`,
+                name: row[6] || "",
+                linkJurnal: row[7] || "#",
+                type: 'class'
+            })).filter(c => c.name !== "" && c.name.toLowerCase() !== "nama kelas");
+
+            // Parsing Data Cek Presensi (Kolom J-K)
+            // Kolom J = Index 9, Kolom K = Index 10
+            const loadedAttendance = rows.slice(1).map((row, index) => ({
+                id: `p-${index}`,
+                name: row[9] || "",
+                linkPresensi: row[10] || "#",
+                type: 'attendance'
+            })).filter(a => a.name !== "" && a.name.toLowerCase() !== "nama kelas");
+
+            return { teachers: loadedTeachers, classes: loadedClasses, attendanceClasses: loadedAttendance };
+        }
+
+        function parseCSV(text) {
+            const rows = [];
+            let currentRow = [];
+            let currentCell = "";
+            let insideQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                if (char === '"') { insideQuotes = !insideQuotes; }
+                else if (char === ',' && !insideQuotes) { currentRow.push(currentCell.trim()); currentCell = ""; }
+                else if (char === '\n' && !insideQuotes) { currentRow.push(currentCell.trim()); rows.push(currentRow); currentRow = []; currentCell = ""; }
+                else { currentCell += char; }
+            }
+            if (currentCell) currentRow.push(currentCell.trim());
+            if (currentRow.length > 0) rows.push(currentRow);
+            return rows;
+        }
+    </script>
+</body>
+</html>
